@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>板材 + 冲压板材 + 管材 + 桌板 + 纸箱 + 珍珠棉/泡沫加工报价计算器</title>
+  <style>
+    body {
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      margin: 20px;
+      background: #f7f8fa;
+      color: #222;
+    }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    h2 { font-size: 17px; margin: 26px 0 12px; color: #1f4e8c; }
+    h3 { font-size: 15px; margin: 16px 0 8px; color: #1f4e8c; }
+
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 6px 12px;
+      border: 1px solid #4a90e2;
+      background: #4a90e2;
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button:hover { background: #357abd; }
+    button.secondary {
+      background: #fff;
+      color: #4a90e2;
+    }
+    button.secondary:hover { background: #eef6ff; }
+    button.danger {
+      background: #fff;
+      color: #d9534f;
+      border-color: #d9534f;
+    }
+    button.danger:hover { background: #fff1f0; }
+    button.del {
+      padding: 3px 7px;
+      background: #fff;
+      color: #d9534f;
+      border-color: #d9534f;
+    }
+
+    .settings-panel {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .settings-panel.open { display: block; }
+
+    .settings-section {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed #e3e6eb;
+    }
+    .settings-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .settings-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f4e8c;
+      margin-bottom: 10px;
+    }
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      align-items: center;
+    }
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .field input {
+      width: 90px;
+      padding: 5px 6px;
+      border: 1px solid #c9ced6;
+      border-radius: 4px;
+      text-align: right;
+      font-size: 13px;
+    }
+    .unit { color: #666; font-size: 12px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 1600px;
+    }
+    #pipeTable { min-width: 1750px; }
+    #tpRatioTable, #tpCutTable { min-width: 1500px; }
+    #cartonTable { min-width: 1350px; }
+    #epeTable { min-width: 900px; }
+    #foamTable { min-width: 1150px; }
+    #stampTable { min-width: 1250px; }
+
+    th, td {
+      border: 1px solid #d9dde3;
+      padding: 7px 8px;
+      text-align: center;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    th { background: #eef2f7; font-weight: 600; }
+    td input {
+      width: 80px;
+      padding: 5px 6px;
+      border: 1px solid #c9ced6;
+      border-radius: 4px;
+      text-align: right;
+      font-size: 13px;
+    }
+    select {
+      padding: 5px 6px;
+      border: 1px solid #c9ced6;
+      border-radius: 4px;
+      font-size: 13px;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #4a90e2;
+      box-shadow: 0 0 0 2px rgba(74,144,226,0.15);
+    }
+    input:disabled {
+      background: #f0f2f5;
+      color: #888;
+      cursor: not-allowed;
+    }
+    .calc { background: #f2f7ff; font-weight: 600; color: #1f4e8c; }
+    .total { background: #fff7e6; font-weight: 700; color: #b45309; }
+
+    .copyable {
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s;
+    }
+    .copyable:hover {
+      background: #ffe8b3 !important;
+    }
+    .copyable::after {
+      content: "点击复制";
+      position: absolute;
+      right: 2px;
+      top: 2px;
+      font-size: 9px;
+      color: #b45309;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+    .copyable:hover::after {
+      opacity: 0.75;
+    }
+
+    .note {
+      margin-top: 12px;
+      background: #fffdf5;
+      border: 1px solid #f0e2b6;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #6b5a1c;
+      line-height: 1.9;
+    }
+    .note-title {
+      font-weight: 700;
+      color: #8a6d1d;
+      margin-bottom: 4px;
+    }
+    code { background: #eef2f7; padding: 1px 4px; border-radius: 3px; }
+
+    /* ===== 桌板样式 ===== */
+    .tp-table-wrap {
+      overflow-x: auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 14px;
+    }
+    #tpRatioTable th, #tpRatioTable td,
+    #tpCutTable th, #tpCutTable td {
+      border: 1px solid #d9dde3;
+      padding: 7px 8px;
+      text-align: center;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    #tpRatioTable th, #tpCutTable th {
+      background: #eef2f7;
+      font-weight: 600;
+    }
+    .tp-table-wrap input {
+      width: 80px;
+      padding: 5px 6px;
+      border: 1px solid #c9ced6;
+      border-radius: 4px;
+      text-align: right;
+      font-size: 13px;
+    }
+    .tp-table-wrap select {
+      padding: 5px 6px;
+      border: 1px solid #c9ced6;
+      border-radius: 4px;
+      font-size: 13px;
+      background: #fff;
+      max-width: 260px;
+    }
+    .tp-table-wrap input:focus,
+    .tp-table-wrap select:focus {
+      outline: none;
+      border-color: #4a90e2;
+      box-shadow: 0 0 0 2px rgba(74,144,226,0.15);
+    }
+    .tp-calc {
+      background: #f2f7ff;
+      font-weight: 600;
+      color: #1f4e8c;
+    }
+    .tp-total {
+      background: #fff7e6;
+      font-weight: 700;
+      color: #b45309;
+    }
+    button.tp-del {
+      padding: 3px 7px;
+      background: #fff;
+      color: #d9534f;
+      border: 1px solid #d9534f;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .tp-note {
+      margin-top: 12px;
+      background: #f7f9ff;
+      border: 1px solid #c9d8f5;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #3c4f7a;
+      line-height: 1.9;
+    }
+    .tp-note-title {
+      font-weight: 700;
+      color: #2a4a8a;
+      margin-bottom: 4px;
+    }
+    .tp-details {
+      margin-top: 12px;
+      background: #fffdf5;
+      border: 1px solid #f0e2b6;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #6b5a1c;
+      line-height: 1.9;
+    }
+    .tp-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #8a6d1d;
+    }
+    .tp-ref-table {
+      width: 100%;
+      max-width: 560px;
+      border-collapse: collapse;
+      margin-top: 8px;
+      background: #fff;
+    }
+    .tp-ref-table th,
+    .tp-ref-table td {
+      border: 1px solid #d9dde3;
+      padding: 6px 10px;
+      text-align: left;
+      font-size: 12px;
+      white-space: normal;
+    }
+    .tp-ref-table th { background: #eef2f7; }
+
+    /* ===== 纸箱 / 珍珠棉 / 泡沫 / 冲压板材样式 ===== */
+    #cartonTable th, #cartonTable td,
+    #epeTable th, #epeTable td,
+    #foamTable th, #foamTable td,
+    #stampTable th, #stampTable td {
+      border: 1px solid #d9dde3;
+      padding: 7px 8px;
+      text-align: center;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    #cartonTable th, #epeTable th, #foamTable th, #stampTable th {
+      background: #eef2f7;
+      font-weight: 600;
+    }
+    #cartonTable input, #epeTable input, #foamTable input, #stampTable input {
+      width: 80px;
+      padding: 5px 6px;
+      border: 1px solid #c9ced6;
+      border-radius: 4px;
+      text-align: right;
+      font-size: 13px;
+    }
+    #cartonTable select, #foamTable select {
+      padding: 5px 6px;
+      border: 1px solid #c9ced6;
+      border-radius: 4px;
+      font-size: 13px;
+      background: #fff;
+      max-width: 170px;
+    }
+    button.carton-del, button.epe-del, button.foam-del, button.del-stamp {
+      padding: 3px 7px;
+      background: #fff;
+      color: #d9534f;
+      border: 1px solid #d9534f;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #copyToast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(40, 40, 40, 0.88);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 9999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    #copyToast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="copyToast"></div>
+
+  <h1>板材 + 冲压板材 + 管材 + 桌板 + 纸箱 + 珍珠棉/泡沫加工报价计算器</h1>
+
+  <div class="topbar">
+    <button type="button" class="secondary" onclick="toggleSettings()">⚙️ 设置参数</button>
+    <button type="button" onclick="addRow()">＋ 添加板材行</button>
+    <button type="button" class="danger" onclick="resetSettings()">恢复默认设置</button>
+  </div>
+
+  <!-- 设置面板 -->
+  <div id="settingsPanel" class="settings-panel">
+
+    <div class="settings-section">
+      <div class="settings-title">基础参数（公共）</div>
+      <div class="field-row">
+        <label class="field">密度
+          <input id="setDensity" class="setting" type="number" step="0.01" value="7.85">
+          <span class="unit">g/cm³</span>
+        </label>
+        <label class="field">喷塑单价（板材）
+          <input id="setPowderRate" class="setting" type="number" step="0.01" value="12">
+          <span class="unit">元/m²</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-title">激光切割费率（按板厚分档）</div>
+      <div class="field-row">
+        <label class="field">厚度 ≤
+          <input id="setLaserT1" class="setting" type="number" step="0.1" value="2">
+          <span class="unit">mm 时，</span>
+        </label>
+        <label class="field">费率
+          <input id="setLaserR1" class="setting" type="number" step="0.01" value="1">
+          <span class="unit">元/米</span>
+        </label>
+      </div>
+      <div class="field-row" style="margin-top:8px;">
+        <label class="field">厚度 &gt; T1 且 ≤
+          <input id="setLaserT2" class="setting" type="number" step="0.1" value="4">
+          <span class="unit">mm 时，</span>
+        </label>
+        <label class="field">费率
+          <input id="setLaserR2" class="setting" type="number" step="0.01" value="1.5">
+          <span class="unit">元/米</span>
+        </label>
+      </div>
+      <div class="field-row" style="margin-top:8px;">
+        <label class="field">厚度 &gt; T2 时，费率
+          <input id="setLaserR3" class="setting" type="number" step="0.01" value="2">
+          <span class="unit">元/米</span>
+        </label>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== 板材表格 ===== -->
+  <div class="table-wrap">
+    <table id="quoteTable">
+      <thead>
+        <tr>
+          <th>操作</th>
+          <th>小板长(mm)</th>
+          <th>小板宽(mm)</th>
+          <th>大板材长(mm)</th>
+          <th>大板材宽(mm)</th>
+          <th>厚度(mm)</th>
+          <th>单价(元/kg)</th>
+          <th>切割长度(mm/件)</th>
+          <th>打孔攻牙费(元/件)</th>
+          <th>折弯费(元/件)</th>
+          <th>总价大板</th>
+          <th>可切数量</th>
+          <th>材料价格</th>
+          <th>喷塑</th>
+          <th>激光切割费</th>
+          <th>总价</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><button type="button" class="del">删</button></td>
+          <td><input class="smallL" type="number" step="0.1" value="480"></td>
+          <td><input class="smallW" type="number" step="0.1" value="86"></td>
+          <td><input class="bigL" type="number" step="0.1" value="2500"></td>
+          <td><input class="bigW" type="number" step="0.1" value="1250"></td>
+          <td><input class="thickness" type="number" step="0.1" value="2"></td>
+          <td><input class="unitPrice" type="number" step="0.01" value="3.9"></td>
+          <td class="cutLen calc"></td>
+          <td><input class="holeTapFee" type="number" step="0.01" value="0.7"></td>
+          <td><input class="bendFeeInput" type="number" step="0.01" value="0"></td>
+          <td class="sheetTotal calc"></td>
+          <td class="cutQty calc"></td>
+          <td class="materialPrice calc"></td>
+          <td class="powder calc"></td>
+          <td class="laserCut calc"></td>
+          <td class="total total copyable" title="点击复制"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-title">备注 / 加工费率标注（需按实际数量汇总后填入对应列）</div>
+    <b>折弯费率（每个折痕计一次）：</b><br>
+    • 折弯（200mm 以下）：<b>0.3 元 / 折痕</b><br>
+    • 折弯（200mm 以上 ~ 500mm 左右）：<b>0.5 元 / 折痕</b><br>
+    <b>打孔费率：</b>小孔 0.1 元/个；大孔 0.2 元/个；过大孔按周长 1 元/米；厚度 &gt; 2mm +0.03 元/个，&gt; 4mm +0.06 元/个。<br>
+    <b>攻牙费率：</b>M3-M8 0.05 元/个；M10 0.1 元/个。
+  </div>
+
+  <div class="note" style="background:#f7f9ff;border-color:#c9d8f5;color:#3c4f7a;">
+    <div class="note-title" style="color:#2a4a8a;">板材计算说明</div>
+    1. 切割长度自动计算：<code>小板长×2 + 小板宽×2</code>，单位 mm。<br>
+    2. 可切数量 = 两种排布取最大：<code>max(floor(大板长/小板宽)×floor(大板宽/小板长), floor(大板长/小板长)×floor(大板宽/小板宽))</code>。<br>
+    3. 总价大板 = <code>大板长×大板宽×厚度×密度×行内单价÷1,000,000</code>。<br>
+    4. 材料价格 = <code>总价大板 ÷ 可切数量</code>。<br>
+    5. 喷塑 = <code>小板长×小板宽÷1,000,000×喷塑单价</code>。<br>
+    6. 激光切割费 = <code>切割长度(m) × 对应厚度档费率</code>。<br>
+    7. 总价 = 材料价格 + 喷塑 + 激光切割费 + 打孔攻牙费 + 折弯费。
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ===============   冲压法板材报价区（新增）   ================ -->
+  <!-- ============================================================ -->
+
+  <h2>冲压法板材报价计算器</h2>
+
+  <div class="topbar">
+    <button type="button" onclick="addStampRow()">＋ 添加冲压法板材行</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="stampTable">
+      <thead>
+        <tr>
+          <th>操作</th>
+          <th>小板长(mm)</th>
+          <th>小板宽(mm)</th>
+          <th>厚度(mm)</th>
+          <th>单价(元/kg)</th>
+          <th>打孔攻牙费(元/件)</th>
+          <th>有效厚度(mm)</th>
+          <th>单件重量(kg)</th>
+          <th>材料费</th>
+          <th>喷塑</th>
+          <th>总价</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="note" style="background:#f7f9ff;border-color:#c9d8f5;color:#3c4f7a;">
+    <div class="note-title" style="color:#2a4a8a;">冲压法板材计算说明</div>
+    1. 有效厚度 = <code>厚度 × 3</code>，长宽尺寸不变。<br>
+    2. 单件重量 = <code>小板长 × 小板宽 × (厚度×3) × 密度 ÷ 1,000,000</code>（kg）。<br>
+    3. 材料费 = <code>单件重量 × 单价</code>。<br>
+    4. 喷塑 = <code>小板长 × 小板宽 ÷ 1,000,000 × 喷塑单价</code>（与普通板材一致）。<br>
+    5. 无激光切割费，无折弯费。<br>
+    6. 总价 = <code>材料费 + 喷塑 + 打孔攻牙费</code>。<br>
+    7. 最右侧总价可点击直接复制。
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ===============   管材报价区（矩形 / 正方形）   ============== -->
+  <!-- ============================================================ -->
+
+  <h2>管材报价计算器（矩形管 / 正方形管）</h2>
+
+  <div class="topbar">
+    <button type="button" onclick="addPipeRow()">＋ 添加管材行</button>
+    <button type="button" class="secondary" onclick="addPipeRow('square')">＋ 添加正方形管</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="pipeTable">
+      <thead>
+        <tr>
+          <th>操作</th>
+          <th>管材类型</th>
+          <th>边长A(mm)</th>
+          <th>边长B(mm)</th>
+          <th>壁厚Wt(mm)</th>
+          <th>大管长度(mm)</th>
+          <th>单件长度(mm)</th>
+          <th>单价(元/kg)</th>
+          <th>外周长Oc(mm)</th>
+          <th>每米重量(kg/m)</th>
+          <th>单件重量(kg)</th>
+          <th>大管总价</th>
+          <th>可切数量</th>
+          <th>材料价格</th>
+          <th>喷塑</th>
+          <th>加工费(元/件)</th>
+          <th>总价</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="note" style="background:#f7f9ff;border-color:#c9d8f5;color:#3c4f7a;">
+    <div class="note-title" style="color:#2a4a8a;">管材计算说明（矩形 / 正方形）</div>
+    <b>重量公式：</b><code>kg/m = (Oc − 4Wt) × Wt × 密度 ÷ 1000</code><br>
+    • 矩形管：<code>Oc = 2a + 2b</code>（a、b 为两边长）<br>
+    • 正方形管：<code>Oc = 4a</code>（a = b，选“正方形管”时 B 列自动锁定为 A 的值）<br>
+    • 密度默认 7.85 g/cm³，即经典公式 <code>(Oc − 4Wt) × Wt × 0.00785</code>。<br>
+    喷塑 = <code>外周长Oc × 单件长度 ÷ 1,000,000 × 10</code>（系数固定 10）。
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ===============   桌板报价区（独立两表）   ================== -->
+  <!-- ============================================================ -->
+
+  <h2>桌板报价计算器（系数法 / 整切法，均按单件单价）</h2>
+
+  <h3>一、系数法（面积占比 × 浪费系数）</h3>
+  <div class="topbar">
+    <button type="button" onclick="tpAddRatioRow()">＋ 添加系数法桌板行</button>
+  </div>
+  <div class="tp-table-wrap">
+    <table id="tpRatioTable">
+      <thead>
+        <tr>
+          <th>操作</th>
+          <th>材料预设</th>
+          <th>大板长(mm)</th>
+          <th>大板宽(mm)</th>
+          <th>板厚(mm)</th>
+          <th>大板价格(元/张)</th>
+          <th>桌板长(mm)</th>
+          <th>桌板宽(mm)</th>
+          <th>浪费系数</th>
+          <th>封条单价(元/m)</th>
+          <th>封边长度(m)</th>
+          <th>封边费用</th>
+          <th>面积占比</th>
+          <th>单件板费</th>
+          <th>单件总价</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="tp-note">
+    <div class="tp-note-title">系数法公式（按单件）</div>
+    单件板费 = <code>大板价格 × (桌板长×桌板宽 ÷ 大板长×大板宽) × 浪费系数</code><br>
+    封边长度 = <code>(桌板长 + 桌板宽) × 2 ÷ 1000</code>（米，按四边）<br>
+    封边费用 = <code>封边长度 × 封条单价</code>；单件总价 = <code>单件板费 + 封边费用</code>。
+  </div>
+
+  <h3>二、整切法（大板价格 ÷ 可切块数）</h3>
+  <div class="topbar">
+    <button type="button" onclick="tpAddCutRow()">＋ 添加整切法桌板行</button>
+  </div>
+  <div class="tp-table-wrap">
+    <table id="tpCutTable">
+      <thead>
+        <tr>
+          <th>操作</th>
+          <th>材料预设</th>
+          <th>大板长(mm)</th>
+          <th>大板宽(mm)</th>
+          <th>板厚(mm)</th>
+          <th>大板价格(元/张)</th>
+          <th>桌板长(mm)</th>
+          <th>桌板宽(mm)</th>
+          <th>封条单价(元/m)</th>
+          <th>封边长度(m)</th>
+          <th>封边费用</th>
+          <th>可切块数</th>
+          <th>单件板费</th>
+          <th>单件总价</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="tp-note">
+    <div class="tp-note-title">整切法公式（按单件）</div>
+    可切块数 = <code>max(floor(大板长/桌板长)×floor(大板宽/桌板宽), floor(大板长/桌板宽)×floor(大板宽/桌板长))</code><br>
+    单件板费 = <code>大板价格 ÷ 可切块数</code>；封边与总价算法同系数法。
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ====================   纸箱报价区（mm）   =================== -->
+  <!-- ============================================================ -->
+
+  <h2>纸箱报价计算器（长度单位：mm）</h2>
+
+  <div class="topbar">
+    <button type="button" onclick="addCartonRow('flat', 'PRS01')">＋ 添加平口箱型</button>
+    <button type="button" class="secondary" onclick="addCartonRow('topbottom', 'PRS01')">＋ 添加天地盖箱型</button>
+    <button type="button" class="secondary" onclick="addCartonRow('inch', 'PRS01')">＋ 添加寸板</button>
+    <button type="button" class="secondary" onclick="addCartonRow('special', 'PRS01')">＋ 添加桌板异型盒</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="cartonTable">
+      <thead>
+        <tr>
+          <th>操作</th>
+          <th>箱型</th>
+          <th>材质代码</th>
+          <th>平方价(元/m²)</th>
+          <th>长(mm)</th>
+          <th>宽(mm)</th>
+          <th>高(mm)</th>
+          <th>计算长(mm)</th>
+          <th>计算宽(mm)</th>
+          <th>计费面积(m²)</th>
+          <th>单价(元/个)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="note" style="background:#f7f9ff;border-color:#c9d8f5;color:#3c4f7a;">
+    <div class="note-title" style="color:#2a4a8a;">纸箱计算公式（输入均为 mm，自动换算）</div>
+    1. <b>平口箱型</b>：<code>(长+宽+80) × (宽+高+40) × 平方价 ÷ 1,000,000</code><br>
+    2. <b>天地盖箱型</b>：<code>(长+宽+80) × (宽×2+高+40) × 平方价 ÷ 1,000,000</code><br>
+    3. <b>寸板</b>：<code>(长+20) × (宽+20) × 平方价 ÷ 1,000,000 × 0.5</code><br>
+    4. <b>桌板异型盒</b>：<code>(长+40) × (宽+40) × 平方价 ÷ 1,000,000 × 0.5</code><br>
+    材质平方价：<code>PRS01=6.10</code>，<code>PRS02=7.00</code>，<code>PRS03=9.30</code>，<code>PRS04=6.80</code>，<code>D11=4.00</code>，<code>D12=4.70</code>，<code>D13=5.60</code>，<code>D14=6.50</code>。
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- =================   珍珠棉报价区（mm）   ==================== -->
+  <!-- ============================================================ -->
+
+  <h2>珍珠棉报价计算器（长度单位：mm）</h2>
+
+  <div class="topbar">
+    <button type="button" onclick="addEpeRow()">＋ 添加珍珠棉行</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="epeTable">
+      <thead>
+        <tr>
+          <th>操作</th>
+          <th>长(mm)</th>
+          <th>宽(mm)</th>
+          <th>高(mm)</th>
+          <th>单价系数(元/m³)</th>
+          <th>体积(m³)</th>
+          <th>单价(元)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="note" style="background:#f7f9ff;border-color:#c9d8f5;color:#3c4f7a;">
+    <div class="note-title" style="color:#2a4a8a;">珍珠棉计算公式</div>
+    输入长、宽、高（mm）→ 换算为米：<code>长/1000 × 宽/1000 × 高/1000</code> 得到体积（m³）<br>
+    单价 = <code>体积(m³) × 340</code>（系数 340 可在行内修改）。
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- =====================   泡沫报价区（mm）   ================== -->
+  <!-- ============================================================ -->
+
+  <h2>泡沫报价计算器（长度单位：mm）</h2>
+
+  <div class="topbar">
+    <button type="button" onclick="addFoamRow('9克')">＋ 添加泡沫行（9克）</button>
+    <button type="button" class="secondary" onclick="addFoamRow('12克')">＋ 12克</button>
+    <button type="button" class="secondary" onclick="addFoamRow('16克')">＋ 16克</button>
+    <button type="button" class="secondary" onclick="addFoamRow('18克')">＋ 18克</button>
+    <button type="button" class="secondary" onclick="addFoamRow('20克')">＋ 20克</button>
+    <button type="button" class="secondary" onclick="addFoamRow('25克')">＋ 25克</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="foamTable">
+      <thead>
+        <tr>
+          <th>操作</th>
+          <th>克重规格</th>
+          <th>长(mm)</th>
+          <th>宽(mm)</th>
+          <th>高(mm)</th>
+          <th>单价(元/m³)</th>
+          <th>体积(m³)</th>
+          <th>单价(元)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="note" style="background:#f7f9ff;border-color:#c9d8f5;color:#3c4f7a;">
+    <div class="note-title" style="color:#2a4a8a;">泡沫计算公式及单价表（普锐泡沫单价表，2025年11月11日起）</div>
+    体积(m³) = <code>长/1000 × 宽/1000 × 高/1000</code>；单价 = <code>体积 × 元/m³单价</code>。<br>
+    克重参考：<code>9克=185</code>，<code>12克=275</code>，<code>16克=350</code>，<code>18克=420</code>，<code>20克=450</code>，<code>25克=480</code>（元/m³），单价可手动修改。
+  </div>
+
+  <!-- ========== 完整说明 ========== -->
+  <details class="tp-details">
+    <summary>完整计算说明（板材 / 冲压板材 / 管材 / 桌板 / 纸箱 / 珍珠棉 / 泡沫）</summary>
+
+    <div class="tp-note-title" style="color:#8a6d1d;">一、金属板材</div>
+    1. 切割长度 = <code>小板长×2 + 小板宽×2</code>，单位 mm。<br>
+    2. 可切数量 = 两种排布取最大。<br>
+    3. 总价大板 = <code>大板长×大板宽×厚度×密度×行内单价÷1,000,000</code>。<br>
+    4. 材料价格 = <code>总价大板 ÷ 可切数量</code>；喷塑 = <code>小板长×小板宽÷1,000,000×喷塑单价</code>。<br>
+    5. 激光切割费 = <code>切割长度(m) × 厚度档费率</code>；总价 = 材料+喷塑+激光+打孔攻牙+折弯。<br>
+
+    <div class="tp-note-title" style="color:#8a6d1d;margin-top:10px;">二、冲压法板材</div>
+    有效厚度 = <code>厚度×3</code>；单件重量 = <code>长×宽×有效厚度×密度÷1,000,000</code>；材料费 = <code>重量×单价</code>；<br>
+    喷塑 = <code>长×宽÷1,000,000×喷塑单价</code>；无激光切割费、无折弯费；总价 = 材料费+喷塑+打孔攻牙。<br>
+
+    <div class="tp-note-title" style="color:#8a6d1d;margin-top:10px;">三、矩形管 / 正方形管</div>
+    Oc：矩形 <code>2a+2b</code>，正方形 <code>4a</code>；<code>kg/m = (Oc−4Wt)×Wt×密度÷1000</code>；喷塑 = <code>Oc×单件长度÷1,000,000×10</code>。<br>
+
+    <div class="tp-note-title" style="color:#8a6d1d;margin-top:10px;">四、桌板</div>
+    系数法：<code>大板价 × 面积占比 × 浪费系数 + 封边费</code>；整切法：<code>大板价 ÷ 可切块数 + 封边费</code>。<br>
+    封条按厚度匹配：12mm→0.30，15mm→0.35，16~18mm→0.39，24mm→0.46，25mm→0.55，32mm→0.63（元/m）。
+
+    <div class="tp-note-title" style="color:#8a6d1d;margin-top:10px;">五、纸箱（mm）</div>
+    平口：<code>(长+宽+80)×(宽+高+40)×平方价÷1,000,000</code>；天地盖：<code>(长+宽+80)×(宽×2+高+40)×平方价÷1,000,000</code>；<br>
+    寸板：<code>(长+20)×(宽+20)×平方价÷1,000,000×0.5</code>；异型盒：<code>(长+40)×(宽+40)×平方价÷1,000,000×0.5</code>。
+
+    <div class="tp-note-title" style="color:#8a6d1d;margin-top:10px;">六、珍珠棉 / 泡沫</div>
+    珍珠棉：<code>(长/1000)×(宽/1000)×(高/1000)×340</code>。<br>
+    泡沫：体积同珠棉，单价按克重（185/275/350/420/450/480 元/m³）计算。
+  </details>
+
+  <script>
+    const STORAGE_KEY = 'sheetQuoteSettings_v2';
+    const tbody = document.querySelector('#quoteTable tbody');
+    const stampTbody = document.querySelector('#stampTable tbody');
+    const pipeTbody = document.querySelector('#pipeTable tbody');
+    const cartonTbody = document.querySelector('#cartonTable tbody');
+    const epeTbody = document.querySelector('#epeTable tbody');
+    const foamTbody = document.querySelector('#foamTable tbody');
+
+    const DEFAULTS = {
+      setDensity: 7.85,
+      setPowderRate: 12,
+      setLaserT1: 2,
+      setLaserR1: 1,
+      setLaserT2: 4,
+      setLaserR2: 1.5,
+      setLaserR3: 2
+    };
+
+    /* ---------------- 通用取值 ---------------- */
+    function getNum(id, fallback = 0) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const v = el.value;
+      if (v === '' || v === null) return fallback;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function rowNum(tr, cls) {
+      const el = tr.querySelector('.' + cls);
+      if (!el) return 0;
+      const v = el.value;
+      if (v === '' || v === null) return 0;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    /* ---------------- 点击复制 + 提示 ---------------- */
+    const toastEl = document.getElementById('copyToast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyCellText(el) {
+      const text = (el.textContent || '').trim();
+      if (!text) return;
+      const done = () => {
+        el.style.backgroundColor = '#d4edda';
+        setTimeout(() => { el.style.backgroundColor = ''; }, 650);
+        showToast('已复制: ' + text);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          fallbackCopy(text);
+          done();
+        });
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    }
+
+    /* ---------------- 普通板材计算 ---------------- */
+    function getLaserRate(thickness) {
+      const t1 = getNum('setLaserT1', 2);
+      const r1 = getNum('setLaserR1', 1);
+      const t2 = getNum('setLaserT2', 4);
+      const r2 = getNum('setLaserR2', 1.5);
+      const r3 = getNum('setLaserR3', 2);
+
+      if (thickness <= 0) return 0;
+      if (thickness <= t1) return r1;
+      if (thickness <= t2) return r2;
+      return r3;
+    }
+
+    function calcSheets() {
+      const density = getNum('setDensity', 7.85);
+      const powderRate = getNum('setPowderRate', 12);
+
+      tbody.querySelectorAll('tr').forEach(tr => {
+        const smallL = rowNum(tr, 'smallL');
+        const smallW = rowNum(tr, 'smallW');
+        const bigL = rowNum(tr, 'bigL');
+        const bigW = rowNum(tr, 'bigW');
+        const thickness = rowNum(tr, 'thickness');
+        const unitPrice = rowNum(tr, 'unitPrice');
+        const holeTapFee = rowNum(tr, 'holeTapFee');
+        const bendFeeInput = rowNum(tr, 'bendFeeInput');
+
+        const cutLen = smallL * 2 + smallW * 2;
+
+        const sheetTotal =
+          (bigL * bigW * thickness * density * unitPrice) / 1000000;
+
+        let cutQty = 0;
+        if (smallL > 0 && smallW > 0 && bigL > 0 && bigW > 0) {
+          const layout1 =
+            Math.floor(bigL / smallL) * Math.floor(bigW / smallW);
+          const layout2 =
+            Math.floor(bigL / smallW) * Math.floor(bigW / smallL);
+          cutQty = Math.max(layout1, layout2);
+        }
+
+        const materialPrice = cutQty > 0 ? sheetTotal / cutQty : 0;
+        const powder = (smallL * smallW / 1000000) * powderRate;
+        const laserCut = (cutLen / 1000) * getLaserRate(thickness);
+
+        const total =
+          materialPrice + powder + laserCut + holeTapFee + bendFeeInput;
+
+        tr.querySelector('.cutLen').textContent = Number(cutLen.toFixed(2));
+        tr.querySelector('.sheetTotal').textContent = sheetTotal.toFixed(2);
+        tr.querySelector('.cutQty').textContent = cutQty;
+        tr.querySelector('.materialPrice').textContent = materialPrice.toFixed(2);
+        tr.querySelector('.powder').textContent = Number(powder.toFixed(5));
+        tr.querySelector('.laserCut').textContent = laserCut.toFixed(2);
+        tr.querySelector('.total').textContent = total.toFixed(2);
+      });
+    }
+
+    /* ---------------- 冲压法板材计算（无折弯费） ---------------- */
+    function calcStamping() {
+      const density = getNum('setDensity', 7.85);
+      const powderRate = getNum('setPowderRate', 12);
+
+      stampTbody.querySelectorAll('tr').forEach(tr => {
+        const L = rowNum(tr, 'stL');
+        const W = rowNum(tr, 'stW');
+        const T = rowNum(tr, 'stT');
+        const unitPrice = rowNum(tr, 'stUnitPrice');
+        const holeTapFee = rowNum(tr, 'stHoleTapFee');
+
+        const effectiveT = T * 3;
+
+        // mm³ / 1,000,000 * 密度 = kg
+        const weight = L * W * effectiveT * density / 1000000;
+        const materialCost = weight * unitPrice;
+        const powder = (L * W / 1000000) * powderRate;
+
+        const total = materialCost + powder + holeTapFee;
+
+        tr.querySelector('.stEffT').textContent = effectiveT.toFixed(2);
+        tr.querySelector('.stWeight').textContent = weight.toFixed(4);
+        tr.querySelector('.stMaterial').textContent = materialCost.toFixed(2);
+        tr.querySelector('.stPowder').textContent = powder.toFixed(4);
+        tr.querySelector('.stTotal').textContent = total.toFixed(2);
+      });
+    }
+
+    /* ---------------- 管材计算 ---------------- */
+    function calcPipes() {
+      const density = getNum('setDensity', 7.85);
+
+      pipeTbody.querySelectorAll('tr').forEach(tr => {
+        const type = tr.querySelector('.pipeType').value;
+        const a = rowNum(tr, 'sideA');
+        const b = (type === 'square') ? a : rowNum(tr, 'sideB');
+        const wt = rowNum(tr, 'wallT');
+        const bigLen = rowNum(tr, 'pipeBigLen');
+        const pieceLen = rowNum(tr, 'pieceLen');
+        const unitPrice = rowNum(tr, 'pipeUnitPrice');
+        const extraFee = rowNum(tr, 'pipeExtraFee');
+
+        const oc = (type === 'square') ? (4 * a) : (2 * a + 2 * b);
+
+        const inner = Math.max(0, oc - 4 * wt);
+        const kgPerM = inner * wt * density / 1000;
+
+        const pieceWeight = kgPerM * pieceLen / 1000;
+        const bigTotal = kgPerM * bigLen / 1000 * unitPrice;
+
+        const qty = pieceLen > 0 ? Math.floor(bigLen / pieceLen) : 0;
+        const materialPrice = qty > 0 ? bigTotal / qty : 0;
+
+        const powder = oc * pieceLen / 1000000 * 10;
+
+        const total = materialPrice + powder + extraFee;
+
+        tr.querySelector('.pipeOc').textContent = oc.toFixed(2);
+        tr.querySelector('.kgPerM').textContent = kgPerM.toFixed(4);
+        tr.querySelector('.pieceWeight').textContent = pieceWeight.toFixed(4);
+        tr.querySelector('.pipeBigTotal').textContent = bigTotal.toFixed(2);
+        tr.querySelector('.pipeQty').textContent = qty;
+        tr.querySelector('.pipeMaterial').textContent = materialPrice.toFixed(2);
+        tr.querySelector('.pipePowder').textContent = powder.toFixed(4);
+        tr.querySelector('.pipeTotal').textContent = total.toFixed(2);
+      });
+    }
+
+    /* ---------------- 纸箱计算（mm） ---------------- */
+    const CARTON_MATERIALS = {
+      'PRS01': 6.10,
+      'PRS02': 7.00,
+      'PRS03': 9.30,
+      'PRS04': 6.80,
+      'D11': 4.00,
+      'D12': 4.70,
+      'D13': 5.60,
+      'D14': 6.50
+    };
+
+    function cartonMaterialOptions(selected = 'PRS01') {
+      let html = '';
+      Object.keys(CARTON_MATERIALS).forEach(code => {
+        const price = CARTON_MATERIALS[code].toFixed(2);
+        html += `<option value="${code}" ${code === selected ? 'selected' : ''}>${code}（${price}）</option>`;
+      });
+      return html;
+    }
+
+    function calcCartons() {
+      cartonTbody.querySelectorAll('tr').forEach(tr => {
+        const type = tr.querySelector('.cartonType').value;
+        const price = rowNum(tr, 'cartonPrice');
+        const L = rowNum(tr, 'cartonL');
+        const W = rowNum(tr, 'cartonW');
+        const H = rowNum(tr, 'cartonH');
+
+        let calcL = 0;
+        let calcW = 0;
+        let areaFactor = 1;
+
+        if (type === 'flat') {
+          calcL = L + W + 80;
+          calcW = W + H + 40;
+        } else if (type === 'topbottom') {
+          calcL = L + W + 80;
+          calcW = W * 2 + H + 40;
+        } else if (type === 'inch') {
+          calcL = L + 20;
+          calcW = W + 20;
+          areaFactor = 0.5;
+        } else if (type === 'special') {
+          calcL = L + 40;
+          calcW = W + 40;
+          areaFactor = 0.5;
+        }
+
+        const area = (calcL * calcW / 1000000) * areaFactor;
+        const unitPrice = area * price;
+
+        tr.querySelector('.cartonCalcL').textContent = calcL.toFixed(2);
+        tr.querySelector('.cartonCalcW').textContent = calcW.toFixed(2);
+        tr.querySelector('.cartonArea').textContent = area.toFixed(4);
+        tr.querySelector('.cartonUnitPrice').textContent = unitPrice.toFixed(2);
+      });
+    }
+
+    /* ---------------- 珍珠棉计算（mm → m） ---------------- */
+    function calcEpe() {
+      epeTbody.querySelectorAll('tr').forEach(tr => {
+        const L = rowNum(tr, 'epeL');
+        const W = rowNum(tr, 'epeW');
+        const H = rowNum(tr, 'epeH');
+        const rate = rowNum(tr, 'epeRate') || 340;
+
+        const volume = (L / 1000) * (W / 1000) * (H / 1000);
+        const unitPrice = volume * rate;
+
+        tr.querySelector('.epeVolume').textContent = volume.toFixed(6);
+        tr.querySelector('.epeUnitPrice').textContent = unitPrice.toFixed(2);
+      });
+    }
+
+    /* ---------------- 泡沫计算（mm → m，按克重单价） ---------------- */
+    const FOAM_PRICES = {
+      '9克': 185,
+      '12克': 275,
+      '16克': 350,
+      '18克': 420,
+      '20克': 450,
+      '25克': 480
+    };
+
+    function foamSpecOptions(selected = '9克') {
+      let html = '';
+      Object.keys(FOAM_PRICES).forEach(spec => {
+        html += `<option value="${spec}" ${spec === selected ? 'selected' : ''}>${spec}</option>`;
+      });
+      return html;
+    }
+
+    function calcFoam() {
+      foamTbody.querySelectorAll('tr').forEach(tr => {
+        const L = rowNum(tr, 'foamL');
+        const W = rowNum(tr, 'foamW');
+        const H = rowNum(tr, 'foamH');
+        const pricePerM3 = rowNum(tr, 'foamPrice');
+
+        const volume = (L / 1000) * (W / 1000) * (H / 1000);
+        const unitPrice = volume * pricePerM3;
+
+        tr.querySelector('.foamVolume').textContent = volume.toFixed(6);
+        tr.querySelector('.foamUnitPrice').textContent = unitPrice.toFixed(2);
+      });
+    }
+
+    /* ---------------- 统一重算 ---------------- */
+    function calculateAll() {
+      calcSheets();
+      calcStamping();
+      calcPipes();
+      calcCartons();
+      calcEpe();
+      calcFoam();
+    }
+
+    /* ---------------- 添加普通板材行 ---------------- */
+    function addRow() {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><button type="button" class="del">删</button></td>
+        <td><input class="smallL" type="number" step="0.1" value=""></td>
+        <td><input class="smallW" type="number" step="0.1" value=""></td>
+        <td><input class="bigL" type="number" step="0.1" value="2500"></td>
+        <td><input class="bigW" type="number" step="0.1" value="1250"></td>
+        <td><input class="thickness" type="number" step="0.1" value="2"></td>
+        <td><input class="unitPrice" type="number" step="0.01" value="3.9"></td>
+        <td class="cutLen calc"></td>
+        <td><input class="holeTapFee" type="number" step="0.01" value="0"></td>
+        <td><input class="bendFeeInput" type="number" step="0.01" value="0"></td>
+        <td class="sheetTotal calc"></td>
+        <td class="cutQty calc"></td>
+        <td class="materialPrice calc"></td>
+        <td class="powder calc"></td>
+        <td class="laserCut calc"></td>
+        <td class="total total copyable" title="点击复制"></td>
+      `;
+      tbody.appendChild(tr);
+      calculateAll();
+    }
+
+    /* ---------------- 添加冲压法板材行（无折弯费） ---------------- */
+    function addStampRow() {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><button type="button" class="del-stamp">删</button></td>
+        <td><input class="stL" type="number" step="0.1" value="100"></td>
+        <td><input class="stW" type="number" step="0.1" value="50"></td>
+        <td><input class="stT" type="number" step="0.1" value="2"></td>
+        <td><input class="stUnitPrice" type="number" step="0.01" value="3.9"></td>
+        <td><input class="stHoleTapFee" type="number" step="0.01" value="0"></td>
+        <td class="stEffT calc"></td>
+        <td class="stWeight calc"></td>
+        <td class="stMaterial calc"></td>
+        <td class="stPowder calc"></td>
+        <td class="stTotal total copyable" title="点击复制"></td>
+      `;
+      stampTbody.appendChild(tr);
+      calculateAll();
+    }
+
+    /* ---------------- 添加管材行 ---------------- */
+    function addPipeRow(type = 'rect') {
+      const isSquare = (type === 'square');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><button type="button" class="del-pipe">删</button></td>
+        <td>
+          <select class="pipeType">
+            <option value="rect">矩形管</option>
+            <option value="square">正方形管</option>
+          </select>
+        </td>
+        <td><input class="sideA" type="number" step="0.1" value="${isSquare ? 50 : 100}"></td>
+        <td><input class="sideB" type="number" step="0.1" value="${isSquare ? 50 : 50}" ${isSquare ? 'disabled' : ''}></td>
+        <td><input class="wallT" type="number" step="0.1" value="2"></td>
+        <td><input class="pipeBigLen" type="number" step="1" value="6000"></td>
+        <td><input class="pieceLen" type="number" step="1" value="1000"></td>
+        <td><input class="pipeUnitPrice" type="number" step="0.01" value="3.9"></td>
+        <td class="pipeOc calc"></td>
+        <td class="kgPerM calc"></td>
+        <td class="pieceWeight calc"></td>
+        <td class="pipeBigTotal calc"></td>
+        <td class="pipeQty calc"></td>
+        <td class="pipeMaterial calc"></td>
+        <td class="pipePowder calc"></td>
+        <td><input class="pipeExtraFee" type="number" step="0.01" value="0"></td>
+        <td class="pipeTotal total copyable" title="点击复制"></td>
+      `;
+      tr.querySelector('.pipeType').value = type;
+      pipeTbody.appendChild(tr);
+      calculateAll();
+    }
+
+    /* ---------------- 添加纸箱行（默认 mm） ---------------- */
+    function addCartonRow(type = 'flat', material = 'PRS01') {
+      const price = CARTON_MATERIALS[material] || 6.10;
+      let L = 400, W = 300, H = 200;
+      if (type === 'inch') { L = 1000; W = 800; H = 0; }
+      if (type === 'special') { L = 1200; W = 800; H = 0; }
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><button type="button" class="carton-del">删</button></td>
+        <td>
+          <select class="cartonType">
+            <option value="flat">平口箱型</option>
+            <option value="topbottom">天地盖箱型</option>
+            <option value="inch">寸板</option>
+            <option value="special">桌板异型盒</option>
+          </select>
+        </td>
+        <td>
+          <select class="cartonMaterial">
+            ${cartonMaterialOptions(material)}
+          </select>
+        </td>
+        <td><input class="cartonPrice" type="number" step="0.01" value="${price.toFixed(2)}"></td>
+        <td><input class="cartonL" type="number" step="1" value="${L}"></td>
+        <td><input class="cartonW" type="number" step="1" value="${W}"></td>
+        <td><input class="cartonH" type="number" step="1" value="${H}" ${(type === 'inch' || type === 'special') ? 'disabled' : ''}></td>
+        <td class="cartonCalcL calc"></td>
+        <td class="cartonCalcW calc"></td>
+        <td class="cartonArea calc"></td>
+        <td class="cartonUnitPrice total copyable" title="点击复制"></td>
+      `;
+      tr.querySelector('.cartonType').value = type;
+      cartonTbody.appendChild(tr);
+      calculateAll();
+    }
+
+    /* ---------------- 添加珍珠棉行 ---------------- */
+    function addEpeRow() {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><button type="button" class="epe-del">删</button></td>
+        <td><input class="epeL" type="number" step="1" value="500"></td>
+        <td><input class="epeW" type="number" step="1" value="400"></td>
+        <td><input class="epeH" type="number" step="1" value="100"></td>
+        <td><input class="epeRate" type="number" step="1" value="340"></td>
+        <td class="epeVolume calc"></td>
+        <td class="epeUnitPrice total copyable" title="点击复制"></td>
+      `;
+      epeTbody.appendChild(tr);
+      calculateAll();
+    }
+
+    /* ---------------- 添加泡沫行 ---------------- */
+    function addFoamRow(spec = '9克') {
+      const price = FOAM_PRICES[spec] || 185;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><button type="button" class="foam-del">删</button></td>
+        <td>
+          <select class="foamSpec">
+            ${foamSpecOptions(spec)}
+          </select>
+        </td>
+        <td><input class="foamL" type="number" step="1" value="500"></td>
+        <td><input class="foamW" type="number" step="1" value="400"></td>
+        <td><input class="foamH" type="number" step="1" value="200"></td>
+        <td><input class="foamPrice" type="number" step="0.01" value="${price.toFixed(2)}"></td>
+        <td class="foamVolume calc"></td>
+        <td class="foamUnitPrice total copyable" title="点击复制"></td>
+      `;
+      foamTbody.appendChild(tr);
+      calculateAll();
+    }
+
+    /* ---------------- 设置面板 ---------------- */
+    function toggleSettings() {
+      document.getElementById('settingsPanel').classList.toggle('open');
+    }
+
+    function saveSettings() {
+      const data = {};
+      document.querySelectorAll('.setting').forEach(el => {
+        data[el.id] = el.value;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadSettings() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        document.querySelectorAll('.setting').forEach(el => {
+          if (data[el.id] !== undefined) el.value = data[el.id];
+        });
+      } catch (e) {}
+    }
+
+    function resetSettings() {
+      if (!confirm('确定恢复默认设置吗？')) return;
+      document.querySelectorAll('.setting').forEach(el => {
+        if (DEFAULTS[el.id] !== undefined) el.value = DEFAULTS[el.id];
+      });
+      localStorage.removeItem(STORAGE_KEY);
+      calculateAll();
+    }
+
+    /* ---------------- 事件绑定 ---------------- */
+    document.addEventListener('input', function (e) {
+      if (e.target.matches('input')) {
+        if (e.target.classList.contains('sideA')) {
+          const tr = e.target.closest('tr');
+          const sel = tr.querySelector('.pipeType');
+          if (sel && sel.value === 'square') {
+            tr.querySelector('.sideB').value = e.target.value;
+          }
+        }
+        if (e.target.classList.contains('setting')) saveSettings();
+        calculateAll();
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      if (e.target.classList.contains('pipeType')) {
+        const tr = e.target.closest('tr');
+        const isSquare = e.target.value === 'square';
+        const sideB = tr.querySelector('.sideB');
+        sideB.disabled = isSquare;
+        if (isSquare) sideB.value = tr.querySelector('.sideA').value;
+        calculateAll();
+      }
+
+      if (e.target.classList.contains('cartonMaterial')) {
+        const tr = e.target.closest('tr');
+        const code = e.target.value;
+        if (CARTON_MATERIALS[code] !== undefined) {
+          tr.querySelector('.cartonPrice').value = CARTON_MATERIALS[code].toFixed(2);
+        }
+        calculateAll();
+      }
+
+      if (e.target.classList.contains('cartonType')) {
+        const tr = e.target.closest('tr');
+        const type = e.target.value;
+        const hInput = tr.querySelector('.cartonH');
+        if (type === 'inch' || type === 'special') {
+          hInput.disabled = true;
+        } else {
+          hInput.disabled = false;
+        }
+        calculateAll();
+      }
+
+      if (e.target.classList.contains('foamSpec')) {
+        const tr = e.target.closest('tr');
+        const spec = e.target.value;
+        if (FOAM_PRICES[spec] !== undefined) {
+          tr.querySelector('.foamPrice').value = FOAM_PRICES[spec].toFixed(2);
+        }
+        calculateAll();
+      }
+
+      if (e.target.matches('select')) calculateAll();
+    });
+
+    document.addEventListener('click', function (e) {
+      // 点击复制
+      if (e.target.classList.contains('copyable')) {
+        copyCellText(e.target);
+        return;
+      }
+
+      if (e.target.classList.contains('del')) {
+        const tr = e.target.closest('tr');
+        if (tbody.querySelectorAll('tr').length > 1) tr.remove();
+        else tr.querySelectorAll('input').forEach(input => input.value = '');
+        calculateAll();
+      }
+
+      if (e.target.classList.contains('del-stamp')) {
+        const tr = e.target.closest('tr');
+        if (stampTbody.querySelectorAll('tr').length > 1) tr.remove();
+        else tr.querySelectorAll('input').forEach(input => input.value = '');
+        calculateAll();
+      }
+
+      if (e.target.classList.contains('del-pipe')) {
+        const tr = e.target.closest('tr');
+        if (pipeTbody.querySelectorAll('tr').length > 1) tr.remove();
+        else tr.querySelectorAll('input').forEach(input => input.value = '');
+        calculateAll();
+      }
+
+      if (e.target.classList.contains('carton-del')) {
+        const tr = e.target.closest('tr');
+        if (cartonTbody.querySelectorAll('tr').length > 1) tr.remove();
+        else tr.querySelectorAll('input').forEach(input => input.value = '');
+        calculateAll();
+      }
+
+      if (e.target.classList.contains('epe-del')) {
+        const tr = e.target.closest('tr');
+        if (epeTbody.querySelectorAll('tr').length > 1) tr.remove();
+        else tr.querySelectorAll('input').forEach(input => input.value = '');
+        calculateAll();
+      }
+
+      if (e.target.classList.contains('foam-del')) {
+        const tr = e.target.closest('tr');
+        if (foamTbody.querySelectorAll('tr').length > 1) tr.remove();
+        else tr.querySelectorAll('input').forEach(input => input.value = '');
+        calculateAll();
+      }
+    });
+
+    /* ============================================================ */
+    /* ===============   桌板报价脚本（独立两表）   ================ */
+    /* ============================================================ */
+
+    const TP_BOARD_PRESETS = [
+      { name: '刨花板 2440×1220×12 E0双贴黑/暖白', L: 2440, W: 1220, T: 12, price: 61.3 },
+      { name: '刨花板 2440×1220×12 E0双贴樱桃木/仿古木', L: 2440, W: 1220, T: 12, price: 64.3 },
+      { name: '刨花板 2440×1220×15 E0双贴黑/暖白', L: 2440, W: 1220, T: 15, price: 66.2 },
+      { name: '刨花板 2440×1220×15 E0双贴仿古木/樱桃木', L: 2440, W: 1220, T: 15, price: 69.2 },
+      { name: '刨花板 2440×1220×16 E0双贴黑/暖白', L: 2440, W: 1220, T: 16, price: 67.4 },
+      { name: '刨花板 2440×1220×16 E0双贴樱桃木/仿古木', L: 2440, W: 1220, T: 16, price: 70.4 },
+      { name: '刨花板 2440×1220×18 E0双贴黑/暖白', L: 2440, W: 1220, T: 18, price: 77.0 },
+      { name: '刨花板 2440×1220×18 E0双贴木纹', L: 2440, W: 1220, T: 18, price: 80.0 },
+      { name: '刨花板 2440×1220×25 E0双贴黑/暖白', L: 2440, W: 1220, T: 25, price: 100.0 },
+      { name: '刨花板 2440×1220×25 E0双贴木纹', L: 2440, W: 1220, T: 25, price: 103.0 },
+      { name: '中纤板 2440×1220×15 E1双贴黑/暖白', L: 2440, W: 1220, T: 15, price: 80.0 },
+      { name: '中纤板 2440×1220×15 E1一面樱桃木/一面钛白', L: 2440, W: 1220, T: 15, price: 82.0 },
+      { name: '中纤板 2440×1220×25 E1白色', L: 2440, W: 1220, T: 25, price: 118.0 },
+      { name: '中纤板 2440×1220×25 E1黑色', L: 2440, W: 1220, T: 25, price: 118.0 },
+      { name: '刨花板 810×1525×25 橡木色A8011', L: 810, W: 1525, T: 25, price: 70.0 },
+      { name: '橡胶木生态板 2440×1220×18 无结巴芯材', L: 2440, W: 1220, T: 18, price: 276.0 },
+      { name: '橡胶木生态板 2440×1220×18 有结巴芯材', L: 2440, W: 1220, T: 18, price: 248.0 },
+      { name: '橡胶木指接板 1200×600×18 异形倒角', L: 1200, W: 600, T: 18, price: 117.0 },
+      { name: '橡胶木指接板 592×182×18 AB材料', L: 592, W: 182, T: 18, price: 17.5 },
+      { name: '南洋楹木 2440×1220×15(14.5) 带浮雕', L: 2440, W: 1220, T: 15, price: 126.5 }
+    ];
+
+    function tpNum(el, fallback = 0) {
+      if (!el) return fallback;
+      const v = el.value;
+      if (v === '' || v === null) return fallback;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function tpRowNum(tr, cls) {
+      const el = tr.querySelector('.' + cls);
+      return tpNum(el, 0);
+    }
+
+    function tpSealRate(thickness) {
+      const t = Number(thickness) || 0;
+      if (t <= 0) return 0;
+      if (t <= 12) return 0.30;
+      if (t <= 15) return 0.35;
+      if (t <= 21) return 0.39;
+      if (t <= 24) return 0.46;
+      if (t <= 29) return 0.55;
+      return 0.63;
+    }
+
+    function tpBuildPresetOptions() {
+      let html = '<option value="">-- 自定义 --</option>';
+      TP_BOARD_PRESETS.forEach((p, i) => {
+        html += `<option value="${i}">${p.name}（${p.L}×${p.W}×${p.T}，¥${p.price}）</option>`;
+      });
+      return html;
+    }
+
+    function tpCalcRatio() {
+      document.querySelectorAll('#tpRatioTable tbody tr').forEach(tr => {
+        const bigL = tpRowNum(tr, 'tp-bigL');
+        const bigW = tpRowNum(tr, 'tp-bigW');
+        const boardPrice = tpRowNum(tr, 'tp-price');
+        const topL = tpRowNum(tr, 'tp-topL');
+        const topW = tpRowNum(tr, 'tp-topW');
+        const waste = tpRowNum(tr, 'tp-waste') || 1;
+        const sealRate = tpRowNum(tr, 'tp-sealRate');
+
+        const sealLenM = (topL + topW) * 2 / 1000;
+        const sealCost = sealLenM * sealRate;
+
+        const bigArea = bigL * bigW;
+        const topArea = topL * topW;
+        const ratio = bigArea > 0 ? topArea / bigArea : 0;
+
+        const boardCost = boardPrice * ratio * waste;
+        const unitTotal = boardCost + sealCost;
+
+        tr.querySelector('.tp-sealLen').textContent = sealLenM.toFixed(3);
+        tr.querySelector('.tp-sealCost').textContent = sealCost.toFixed(2);
+        tr.querySelector('.tp-ratio').textContent = (ratio * 100).toFixed(2) + '%';
+        tr.querySelector('.tp-boardCost').textContent = boardCost.toFixed(2);
+        tr.querySelector('.tp-unitTotal').textContent = unitTotal.toFixed(2);
+      });
+    }
+
+    function tpCalcCut() {
+      document.querySelectorAll('#tpCutTable tbody tr').forEach(tr => {
+        const bigL = tpRowNum(tr, 'tp-bigL');
+        const bigW = tpRowNum(tr, 'tp-bigW');
+        const boardPrice = tpRowNum(tr, 'tp-price');
+        const topL = tpRowNum(tr, 'tp-topL');
+        const topW = tpRowNum(tr, 'tp-topW');
+        const sealRate = tpRowNum(tr, 'tp-sealRate');
+
+        const sealLenM = (topL + topW) * 2 / 1000;
+        const sealCost = sealLenM * sealRate;
+
+        let cutCount = 0;
+        if (topL > 0 && topW > 0 && bigL > 0 && bigW > 0) {
+          const l1 = Math.floor(bigL / topL) * Math.floor(bigW / topW);
+          const l2 = Math.floor(bigL / topW) * Math.floor(bigW / topL);
+          cutCount = Math.max(l1, l2);
+        }
+
+        const boardCost = cutCount > 0 ? boardPrice / cutCount : 0;
+        const unitTotal = boardCost + sealCost;
+
+        tr.querySelector('.tp-sealLen').textContent = sealLenM.toFixed(3);
+        tr.querySelector('.tp-sealCost').textContent = sealCost.toFixed(2);
+        tr.querySelector('.tp-cutCount').textContent = cutCount;
+        tr.querySelector('.tp-boardCost').textContent = boardCost.toFixed(2);
+        tr.querySelector('.tp-unitTotal').textContent = unitTotal.toFixed(2);
+      });
+    }
+
+    function tpCalcAll() {
+      tpCalcRatio();
+      tpCalcCut();
+    }
+
+    function tpAddRatioRow() {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><button type="button" class="tp-del">删</button></td>
+        <td><select class="tp-preset">${tpBuildPresetOptions()}</select></td>
+        <td><input class="tp-bigL" type="number" step="1" value="2440"></td>
+        <td><input class="tp-bigW" type="number" step="1" value="1220"></td>
+        <td><input class="tp-thick" type="number" step="0.1" value="15"></td>
+        <td><input class="tp-price" type="number" step="0.01" value="66.2"></td>
+        <td><input class="tp-topL" type="number" step="1" value="600"></td>
+        <td><input class="tp-topW" type="number" step="1" value="400"></td>
+        <td><input class="tp-waste" type="number" step="0.01" value="1.1"></td>
+        <td><input class="tp-sealRate" type="number" step="0.01" value="0.35"></td>
+        <td class="tp-sealLen tp-calc"></td>
+        <td class="tp-sealCost tp-calc"></td>
+        <td class="tp-ratio tp-calc"></td>
+        <td class="tp-boardCost tp-calc"></td>
+        <td class="tp-unitTotal tp-total copyable" title="点击复制"></td>
+      `;
+      document.querySelector('#tpRatioTable tbody').appendChild(tr);
+      tpCalcAll();
+    }
+
+    function tpAddCutRow() {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><button type="button" class="tp-del">删</button></td>
+        <td><select class="tp-preset">${tpBuildPresetOptions()}</select></td>
+        <td><input class="tp-bigL" type="number" step="1" value="2440"></td>
+        <td><input class="tp-bigW" type="number" step="1" value="1220"></td>
+        <td><input class="tp-thick" type="number" step="0.1" value="15"></td>
+        <td><input class="tp-price" type="number" step="0.01" value="66.2"></td>
+        <td><input class="tp-topL" type="number" step="1" value="600"></td>
+        <td><input class="tp-topW" type="number" step="1" value="400"></td>
+        <td><input class="tp-sealRate" type="number" step="0.01" value="0.35"></td>
+        <td class="tp-sealLen tp-calc"></td>
+        <td class="tp-sealCost tp-calc"></td>
+        <td class="tp-cutCount tp-calc"></td>
+        <td class="tp-boardCost tp-calc"></td>
+        <td class="tp-unitTotal tp-total copyable" title="点击复制"></td>
+      `;
+      document.querySelector('#tpCutTable tbody').appendChild(tr);
+      tpCalcAll();
+    }
+
+    /* 桌板事件 */
+    document.addEventListener('input', function (e) {
+      if (!e.target.closest('#tpRatioTable, #tpCutTable')) return;
+
+      if (e.target.classList.contains('tp-thick')) {
+        const tr = e.target.closest('tr');
+        const t = Number(e.target.value) || 0;
+        tr.querySelector('.tp-sealRate').value = tpSealRate(t).toFixed(2);
+      }
+
+      tpCalcAll();
+    });
+
+    document.addEventListener('change', function (e) {
+      if (e.target.classList.contains('tp-preset')) {
+        const tr = e.target.closest('tr');
+        const val = e.target.value;
+        if (val !== '') {
+          const p = TP_BOARD_PRESETS[Number(val)];
+          tr.querySelector('.tp-bigL').value = p.L;
+          tr.querySelector('.tp-bigW').value = p.W;
+          tr.querySelector('.tp-thick').value = p.T;
+          tr.querySelector('.tp-price').value = p.price;
+          tr.querySelector('.tp-sealRate').value = tpSealRate(p.T).toFixed(2);
+        }
+        tpCalcAll();
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (e.target.classList.contains('tp-del')) {
+        const tr = e.target.closest('tr');
+        const tbodyEl = tr.parentNode;
+        if (tbodyEl.querySelectorAll('tr').length > 1) {
+          tr.remove();
+        } else {
+          tr.querySelectorAll('input').forEach(input => input.value = '');
+          const sel = tr.querySelector('.tp-preset');
+          if (sel) sel.value = '';
+        }
+        tpCalcAll();
+      }
+    });
+
+    /* ---------------- 初始化 ---------------- */
+    loadSettings();
+    addStampRow();
+    addPipeRow('rect');
+    addCartonRow('flat', 'PRS01');
+    addEpeRow();
+    addFoamRow('9克');
+    calculateAll();
+
+    tpAddRatioRow();
+    tpAddCutRow();
+    tpCalcAll();
+  </script>
+</body>
+</html>
